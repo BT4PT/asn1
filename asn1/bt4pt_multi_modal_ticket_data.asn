@@ -31,11 +31,12 @@ MultiModalTicket ::= SEQUENCE {
     * Traveler data. This field **SHALL NOT** be present unless personal data about the travelers is needed and legally permitted.
     * The index of the sequence elements can be used to identify the traveler within other contexts (e.g. in assigned tariffs).
     */
-    traveler              SEQUENCE OF Traveler                  OPTIONAL,
+    traveler              SEQUENCE (SIZE(1..64)) OF Traveler    OPTIONAL,
 
     /**
-    * Group details. Present if the traveler is a member of a group, otherwise omitted.
-    * If this field is set, all group members **SHALL** be travelling together.
+    * Details for group tickets.
+    * This field **SHALL** be set if the ticket relates to more than one person.
+    * Which members of the group are required to travel together is given by `GroupDetails.presence`.
     */
     groupDetails          GroupDetails                          OPTIONAL,
 
@@ -1395,9 +1396,43 @@ GroupDetails ::= SEQUENCE {
     isGroupParticipantCard  BOOLEAN,
 
     /**
-    * Readable name of the group in case of a group ticket.
+    * Readable name of the group.
     */
-    groupName               UnicodeText OPTIONAL
+    groupName               UnicodeText OPTIONAL,
+
+    /**
+    * Which of the travelers of this ticket are required to be present for the ticket to be valid for any of them.
+    *
+    * A Ticket Inspection Device **SHALL** indicate this requirement to inspection staff, including the names of any
+    * required travelers.
+    */
+    presence                GroupPresence
+}
+
+/**
+* The presence of the travelers of a group ticket required for it to be valid.
+*/
+GroupPresence ::= CHOICE {
+    /**
+    * Every traveler of the ticket is required to be present, and the ticket is not valid for any subset of them.
+    */
+    allTogether         NULL,
+
+    /**
+    * The travelers at these positions in the `traveler` sequence, starting from 1, are required to be present. They
+    * are permitted to travel without the other travelers of the ticket, but the other travelers **SHALL NOT** travel without all of
+    * them. For example, a ticket holder who is permitted to travel alone, whilst the other travelers are only permitted to
+    * travel with them.
+    *
+    * Where this alternative is used, the `traveler` field **SHALL** be present, and each position **SHALL** identify a
+    * traveler within it. No position **SHALL** appear more than once.
+    */
+    requiredTravelers   SEQUENCE (SIZE(1..64)) OF INTEGER (1..64),
+
+    /**
+    * Each traveler of the ticket is permitted to travel without the others.
+    */
+    independent         NULL
 }
 
 /**
