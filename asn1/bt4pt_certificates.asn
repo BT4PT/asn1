@@ -32,6 +32,14 @@ EndEntityCertificate ::= SEQUENCE {
     */
     caId                        INTEGER (1..65536),
     /**
+    * The Security Provider holding the private key corresponding to this certificate, and thus the Security Provider
+    * of every envelope signed under it. If absent, the Security Provider is the operator of the Issuing Certificate
+    * Authority, that is the company identified by `issuingOrg`.
+    *
+    * This field **SHALL NOT** be present if the Security Provider is the company identified by `issuingOrg`.
+    */
+    securityProvider            CompanyCode                 OPTIONAL,
+    /**
     * This field, together with the next field, give the last day, in UTC, on which the certificate is valid.
     * The certificate **SHALL** be considered expired after the end of that day.
     * There is no start of validity encoded in the certificate; an End-Entity Certificate is valid from its issuance.

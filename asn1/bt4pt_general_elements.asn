@@ -201,7 +201,8 @@ CompanyCodeFormats COMPANY-CODE-FORMAT ::= {
 * company is permitted to contain.
 *
 * A company is permitted by a `CompanyConstraint` if either:
-* 1. `securityProvider` is `TRUE`, and the company under test is the Security Provider of the envelope.
+* 1. `securityProvider` is `TRUE`, and the company under test is the Security Provider of the envelope, as identified
+*    by the End-Entity Certificate under which it is signed (see [](#ee-certs)).
 * 2. `permitted` is present, and the company under test is equal to one of its entries.
 *
 * Otherwise, the company under test is not permitted.
