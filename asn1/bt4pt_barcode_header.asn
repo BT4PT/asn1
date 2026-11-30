@@ -80,8 +80,9 @@ BT4PTEnvelope ::= CHOICE {
 DeviceSignedData ::= SEQUENCE {
     /**
     * This field contains the data signed by the Security Provider, in a message recovery fashion.
-    * Its inner data is the Canonical Aligned Packed Encoding Rules encoding of {@link SecurityProviderSignedData}, prefixed with
-    * the first 16 bytes of the SHA-256 hash of the encoding.
+    * Its inner data is the Canonical Aligned Packed Encoding Rules encoding of {@link SecurityProviderSignedData},
+    * prefixed with the first 16 bytes of its hash, using the hash function of the curve of the signature, as specified
+    * in [](#envelope-signing).
     */
     data        MessageRecoverySignature,
     /**
@@ -160,7 +161,7 @@ SecurityProviderSignedData ::= [APPLICATION 12] SEQUENCE {
             */
             ed448       [6] OCTET STRING (SIZE (57)),
             /**
-            * If the public-key is not one of the above types, this variant **SHALL** be used, and **SHALL** contain the
+            * If the public-key is not one of the above types, this variant **SHALL** be used, and **SHALL** contain
             * an [X.509](cite:x509) `SubjectPublicKeyInfo` structure, encoded according to the Distinguished Encoding
             * Rules per [](cite:x690).
             */

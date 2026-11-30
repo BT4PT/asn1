@@ -149,7 +149,7 @@ Vehicle ::= SEQUENCE {
 * variant is displayed by a device on the vehicle, and is updated as the vehicle progresses along its route.
 *
 * The issuer **SHALL** update the envelope whenever the value of any field of this structure changes, and **SHALL NOT**
-* display an envelope whose contents no longer reflects reality.
+* display an envelope whose contents no longer reflect reality.
 */
 VehicleDynamic ::= SEQUENCE {
     /**

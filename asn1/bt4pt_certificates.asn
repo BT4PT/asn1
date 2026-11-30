@@ -276,7 +276,7 @@ RevocationNoticeReason ::= ENUMERATED {
     */
     misuse                  (66),
     /**
-    * The certificate was issued in error, for example with and Security Provider Data Authorisation.
+    * The certificate was issued in error, for example with an incorrect Security Provider Data Authorisation.
     */
     issuedInError           (67),
     /**
@@ -391,7 +391,7 @@ id-onlineValidationRequiredMarker OBJECT IDENTIFIER ::= {bt4ptPkiExt onlineValid
 * instead of outright rejecting such envelopes.
 *
 * When there is a high risk of inconvenience to the travelling public by revocation, a CA **SHALL** use this extension.
-* This situation arises, for example, when key has been used to issue many paper tickets whose barcodes cannot now
+* This situation arises, for example, when a key has been used to issue many paper tickets whose barcodes cannot now
 * be updated.
 */
 onlineValidationRequiredMarkerExt CERTIFICATE-EXTENSION ::= { NULL WITH OID id-onlineValidationRequiredMarker ENCODED WITH nullEncoding }
@@ -399,7 +399,7 @@ onlineValidationRequiredMarkerExt CERTIFICATE-EXTENSION ::= { NULL WITH OID id-o
 /**
 * This Extended Key Usage is placed in the X.509 certificate of a Trust Anchor.
 * A Relying Party **SHALL NOT** accept a certificate as a valid point to end the validation chain on unless it is
-* both in its list of trusted roots and it contains this EKU.
+* both a Trust Anchor in its Trust Store and it contains this EKU.
 */
 id-trustAnchorMarker OBJECT IDENTIFIER ::= {bt4ptPkiExt trustAnchorMarker(8)}
 

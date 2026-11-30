@@ -14,7 +14,7 @@ EXPORTS ALL;
 * significant to the identity of the identifier.
 *
 *
-* When encoding an identifier, an implementation of this standard SHALL:
+* When encoding an identifier, an implementation of this standard **SHALL**:
 * 1. encode using the `idNum` variant, if the value to be encoded is integer-compatible;
 * 2. encode using the `idStr` variant, if the value to be encoded is a string consisting only of characters
 *    representable by the ASN.1 `VisibleString` type, but is not integer-compatible; or
@@ -25,8 +25,9 @@ EXPORTS ALL;
 *
 * Two values **SHALL** be considered equal if, and only if, their canonical textual representations, are identical.
 * The variant used **SHALL NOT** otherwise affect equality. That is, `1234` encoded as an `idNum` is the exact same
-* logical value as the string `"1234" encoded as idStr, and the same logical value as the binary string `'31323334'H`.
-* However, the string `"01234"` is a distinct identifier from ``1234"`, irrespective of the variant used to encode either value.
+* logical value as the string `"1234"` encoded as an `idStr`, and the same logical value as the binary string
+* `'31323334'H` encoded as an `idOct`. However, the string `"01234"` is a distinct identifier from `1234`, irrespective
+* of the variant used to encode either value.
 */
 GenericId ::= [APPLICATION 13] CHOICE {
     /**
@@ -246,7 +247,7 @@ UnicodeText ::= [APPLICATION 4] SEQUENCE {
 }
 
 /**
-* This data structure is used fo the encoding of a person's name.
+* This data structure is used for the encoding of a person's name.
 * The encoding considerations and rules of {@link UnicodeText} apply equally to this structure.
 *
 * When comparing names with identity documents, or when a Latinized representation of a name is required,
@@ -508,7 +509,7 @@ TransportIdCodeTables CODE-TABLE-IDENTIFIER ::= {
 * NUTS codes are only defined for members of the EU, the EFTA, and EU candidate countries.
 * For those countries outside the NUTS system:
 * - the UK maintains a compatible system since Brexit called the [International Territorial Level](https://www.ons.gov.uk/aboutus/whatwedo/programmesandprojects/europeancitystatistics);
-* - otherwise, use the the [OECD Territorial Region Codes](http://oe.cd/geostats).
+* - otherwise, use the [OECD Territorial Region Codes](http://oe.cd/geostats).
 * - if none of the above applies for a country, a choice of suitable system **SHALL** be defined by a future revision
 *    of this specification. Users of this specification **SHALL NOT** make their own determination of a compatible system.
 *    Countries without a suitable system **MAY** be identified only with the omission of the `subdivision` field.
@@ -671,7 +672,7 @@ GeoCoordinate ::= SEQUENCE {
     position            GeoPosition,
     /**
     * If known, the accuracy of the measurement given in `position`.
-    * If the degrees of accuracy is more than 0.1 degrees, this value **SHALL** not be provided.
+    * If the degrees of accuracy is more than 0.1 degrees, this value **SHALL NOT** be provided.
     *
     * At a latitude of exactly 90° north or south, the accuracy **SHALL** be considered greater than 0.1 degrees,
     * and the GeoAccuracy field **SHALL** be omitted.
@@ -804,9 +805,9 @@ TimestampSeconds ::= [APPLICATION 16] SEQUENCE {
     */
     day INTEGER (1..366),
     /**
-    * The number of second into the above day, where 0 seconds is 00:00:00 and 864000 seconds is 23:59:59.
+    * The number of seconds into the above day, where 0 seconds is 00:00:00 and 86399 seconds is 23:59:59.
     */
-    time INTEGER (0..86400)
+    time INTEGER (0..86399)
 }
 
 /**
@@ -953,26 +954,26 @@ DATA-ELEMENT ::= CLASS {
     *    code, concatenated with a string chosen by the national standards body of that country.
     * 2. The literal character `_` (`U+005F`, LOW LINE), concatenated with a 4-character ERA Organisation Code per
     *    [](cite:cid2018-1614 "II.3.2.4") or RICS, concatenated with a string chosen by that company.
-    * 4. The literal character string `!I` (`U+0021`, EXCLAMATION MARK, `U+0049`, Latin Capital Letter I),
+    * 3. The literal character string `!I` (`U+0021`, EXCLAMATION MARK, `U+0049`, Latin Capital Letter I),
     *    concatenated with a string chosen by the issuer. This variant **SHALL** be construed as equivalent to the
     *    corresponding 2nd variant. It **SHALL** be used where possible to avoid repetition of the issuer's company code.
     *    It **SHALL NOT** be used where its meaning could be ambiguous.
-    * 5. The literal character string `!C` (`U+0021`, EXCLAMATION MARK, `U+0043`, Latin Capital Letter C),
+    * 4. The literal character string `!C` (`U+0021`, EXCLAMATION MARK, `U+0043`, Latin Capital Letter C),
     *    concatenated with a string chosen by the carrier. This variant **SHALL** be construed as equivalent to the
-    *    corresponding 2nd variant. It **SHALL** be used where possible to avoid repetition of the carriers's company
+    *    corresponding 2nd variant. It **SHALL** be used where possible to avoid repetition of the carrier's company
     *    code. It **SHALL NOT** be used where its meaning could be ambiguous, for example when multiple carriers are involved.
-    * 6. The literal character string `!P` (`U+0021`, EXCLAMATION MARK, `U+0050`, Latin Capital Letter P),
+    * 5. The literal character string `!P` (`U+0021`, EXCLAMATION MARK, `U+0050`, Latin Capital Letter P),
     *    concatenated with a string chosen by the product owner. This variant **SHALL** be construed as equivalent to the
-    *    corresponding 2nd variant. It **SHALL** be used where possible to avoid repetition of the product owners's
+    *    corresponding 2nd variant. It **SHALL** be used where possible to avoid repetition of the product owner's
     *    company code. It **SHALL NOT** be used where its meaning could be ambiguous.
-    * 7. The literal character `*` (`U+002A`, ASTERISK), concatenated with privately chosen string. **Note:** this variant has no guarantees
-    *    of avoiding clashes in assignment, and **SHOULD NOT** be used unless no other option is available.
-    *    If an organisation has a ERA Organisation Code or a RICS, this variant **SHALL NOT** be used.
-    * 8. Any other string, as assigned in this standard. Unregistered values of this variant **SHALL NOT** be used.
+    * 6. The literal character `*` (`U+002A`, ASTERISK), concatenated with privately chosen string. **Note:** this
+    *    variant has no guarantees of avoiding clashes in assignment, and **SHOULD NOT** be used unless no other
+    *    option is available. If an organisation has a ERA Organisation Code or a RICS, this variant **SHALL NOT** be used.
+    * 7. Any other string, as assigned in this standard. Unregistered values of this variant **SHALL NOT** be used.
     *
     * The 1st and 2nd variant **SHOULD** be registered _before_ their first use.
-    * The 4th, 5th, and 6th variants cannot be registered, as they are equivalent to the corresponding 2nd variant.
-    * The 8th variant **SHALL** be registered _before_ its first use.
+    * The 3rd, 4th, and 5th variants are not able to be registered, as they are equivalent to the corresponding 2nd variant.
+    * The 7th variant **SHALL** be registered _before_ its first use.
     * Registrations **SHALL** be made with [insert registration authority].
     */
     &id VisibleString (SIZE(1..8)) UNIQUE,

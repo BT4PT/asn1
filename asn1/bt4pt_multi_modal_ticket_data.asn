@@ -902,7 +902,7 @@ OnlineValidationType ::= CHOICE {
     * Any other value only after registration in the appropriate registry.
     * Unregistered values (outside of the national, company, and private use ranges) **SHALL NOT** be used.
     * If an organisation has a RICS or an ERA Organisation Code the private use format **SHALL NOT** be used.
-    * All values **SHOULD** be registered via the UIC Github repository.
+    * Registrations **SHALL** be made with [insert registration authority].
     */
     other                       ONLINE-VALIDATION-METHOD.&id({OnlineValidationMethods})
 }
@@ -1475,7 +1475,7 @@ ExtendedValidUntil ::= SEQUENCE {
 * - School transport pass valid Monday through Friday, between 07:00 and 19:00, whether it is a pollution day or not, but not on public holidays:
 *     `{ allowedWeekdays { monday TRUE, tuesday TRUE, wednesday TRUE, thursday TRUE, friday TRUE, saturday FALSE, sunday FALSE },
 *        specialDays { nationalHolidays FALSE, stateHolidays FALSE, countyHolidays FALSE, localHolidays FALSE },
-*        includedTimeRange { { fromTime 420, untilTime 1440 } } }`
+*        includedTimeRange { { fromTime 420, untilTime 1140 } } }`
 * - Tourist week-end pass valid every Friday-Saturday-Sunday, whether it is a special day or not:
 *     `{ allowedWeekdays { monday FALSE, tuesday FALSE, wednesday FALSE, thursday FALSE, friday TRUE, saturday TRUE, sunday TRUE } }`
 * - Pollution ticket valid only on pollution days:
@@ -1556,7 +1556,7 @@ TimeRange ::= SEQUENCE {
 * Product identification
 *
 * FIP products shall be coded under the product owner of ERA Org Code 3011 and product IDs of the
-*  variant IA5 with said value starting with `FIP-`. The exact product IDs are left to be
+*  `idStr` variant with said value starting with `FIP-`. The exact product IDs are left to be
 *  defined by the FIP working group.
 */
 Product ::= SEQUENCE {
@@ -1620,7 +1620,7 @@ Tariff ::= SEQUENCE {
     * Link to the traveler in case the travelers have to be named (e.g. Eurail passes).
     * The number indicates the position in the traveler sequence starting from 1.
     */
-    travelerId              SEQUENCE (SIZE(1..254)) OF INTEGER (1..254) OPTIONAL,
+    travelerId              SEQUENCE (SIZE(1..64)) OF INTEGER (1..64) OPTIONAL,
 
     /**
     * Tariff code.
@@ -1805,20 +1805,20 @@ Voucher ::= SEQUENCE {
     * Valid from 00:00 to 23:59.
     * Number of year.
     */
-    validFromYear   INTEGER (2016..2269),
+    validFromYear   INTEGER (2026..2281),
     /**
     * Number of the day in the year (1.1. = 1).
     */
-    validFromDay    INTEGER (0..500),
+    validFromDay    INTEGER (1..366),
 
     /**
     * Number of year.
     */
-    validUntilYear  INTEGER (2016..2269),
+    validUntilYear  INTEGER (2026..2281),
     /**
     * Number of the day in the year (1.1. = 1).
     */
-    validUntilDay   INTEGER (0..500),
+    validUntilDay   INTEGER (1..366),
 
     /**
     * Value of the voucher, in the currency and fraction defined in IssuingData.
@@ -1957,7 +1957,7 @@ Parking ::= SEQUENCE {
 
     /**
     * Number plate of the car parked.
-    * See note in `CarCarriageReservationData` on the meaning of this field.
+    * See the note on `vehiclePlate` in `Car` on the encoding of this field.
     */
     vehiclePlate    UnicodeText                                             OPTIONAL,
 
@@ -2301,7 +2301,7 @@ RegisteredLuggage ::= SEQUENCE {
     maxWeight                  INTEGER (1..99)  OPTIONAL,
 
     /**
-    * Sum of length with and height in cm.
+    * Sum of length, width, and height in cm.
     */
     maxSize                   INTEGER (1..300)  OPTIONAL
 }
@@ -2424,7 +2424,7 @@ TicketLinkMode ::= ENUMERATED {
 
 DelayConfirmationType ::= ENUMERATED {
     /**
-    * Confirmation of transport delay, whether the traveler was on board in unconfirmed.
+    * Confirmation of transport delay. Whether the traveler was on board is unconfirmed.
     */
     transportDelayConfirmation    (0),
     /**

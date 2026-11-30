@@ -15,9 +15,9 @@ IMPORTS berEncoding
 PresentmentAppletInfo ::= SEQUENCE {
     /**
     * The protocols and optional features supported by the Presentment Device.
-    * The list **SHALL** contain an entry for each feature implemented by the Presentment and **SHALL NOT** contain
-    * more than one entry with the same `id`.
-    * A Ticket Inspection Device **SHALL** ignore any entry whose `id` it does not recognise.
+    * The list **SHALL** contain an entry for each feature implemented by the Presentment Device and **SHALL NOT**
+    * contain more than one entry with the same `id`. A Ticket Inspection Device **SHALL** ignore any entry whose `id`
+    * it does not recognise.
     *
     * The base specification is identified with {@link baseSpecificationFeature}.
     */

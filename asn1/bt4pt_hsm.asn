@@ -111,7 +111,7 @@ HSMPublicKeyInfo ::= SEQUENCE {
 }
 
 /**
-* Thin structure encodes an authorisation grant, issued by a grant authority to a Hardware Security Module.
+* This structure encodes an authorisation grant, issued by a grant authority to a Hardware Security Module.
 * It **SHALL** be encoded per the Distinguished Encoding Rules.
 */
 AuthorisationGrant ::= SEQUENCE {
@@ -132,7 +132,7 @@ AuthorisationGrant ::= SEQUENCE {
 }
 
 /**
-* This structure encodes a the signed content of an authorisation grant.
+* This structure encodes the signed content of an authorisation grant.
 */
 TBSAuthorisationGrant ::= [APPLICATION 14] IMPLICIT SEQUENCE {
     /**
