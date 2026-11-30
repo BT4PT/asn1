@@ -144,7 +144,7 @@ TBSAuthorisationGrant ::= [APPLICATION 14] IMPLICIT SEQUENCE {
     */
     challenge   OCTET STRING (SIZE(16)),
     /**
-    * The highest value the signature counter of the Hardware Security Module may reach.
+    * The highest value the signature counter of the Hardware Security Module is permitted to reach.
     */
     grantLimit  INTEGER (0..4294967295)
 }

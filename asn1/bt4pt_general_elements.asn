@@ -10,7 +10,7 @@ EXPORTS ALL;
 *
 * For the purposes of this structure, an identifier is *integer-compatible* if its value consists exclusively of
 * decimal digits (U+0030 to U+0039), and either consists of the single digit 0, or does not begin with the digit 0.
-* An identifier containing leading zeroes **SHALL NOT** be considered integer-compatible, as those zeroes may be
+* An identifier containing leading zeroes **SHALL NOT** be considered integer-compatible, as those zeroes might be
 * significant to the identity of the identifier.
 *
 *
@@ -106,7 +106,7 @@ CodeTable ::= SEQUENCE {
     * identifiers for a station.
     *
     * **Note:** this field is not used to differentiate between different datasets used by the same entity for
-    * different purposes. That is, the dataset of, e.g., BeispielBahn for areas and for stations may both be given
+    * different purposes. That is, the dataset of, e.g., BeispielBahn for areas and for stations might both be given
     * version 0. It is evident from the context in which this structure is used, to which dataset the identifier refers.
     */
     version INTEGER (0..255) DEFAULT 0
@@ -230,7 +230,7 @@ CompanyConstraint ::= SEQUENCE {
 UnicodeText ::= [APPLICATION 4] SEQUENCE {
     /**
     * The textual data, encoded according to the [Standard Compression Scheme for Unicode (SCSU)](cite:uts6).
-    * All Unicode text, before being fed into the SCSU compressor, **SHALL** be in [Normalisation Form C](cite:uax6).
+    * All Unicode text, before being fed into the SCSU compressor, **SHALL** be in [Normalisation Form C](cite:uax15).
     *
     * For encoders than only ever output Latin-1 (per [](cite:iso8859-1) between `U+0020` and `U+00FF`, no special
     * handling is required to generate SCSU data, the Latin-1 encoding is already valid SCSU.
@@ -304,7 +304,7 @@ Station ::= [APPLICATION 6] SEQUENCE {
         * This variant **SHALL** be used when a station has such a code assigned.
         *
         * **Note:** a PLC is _not_ equivalent to a UIC station ID, an IBNR (Internationale/Interne Bahnhofsnummer),
-        * nor a MERITS reservation code. Although there may be some equivalence between these numbers in certain
+        * nor a MERITS reservation code. Although there might be some equivalence between these numbers in certain
         * countries, these are identifiers for separate systems and are _not_ interchangeable.
         */
         eraPlc      SEQUENCE {
@@ -390,7 +390,7 @@ StationSet ::= [APPLICATION 7] SEQUENCE {
 }
 
 /**
-* This data structure is used to identify a service line, for which many services may run in a day.
+* This data structure is used to identify a service line, for which many services run in a day.
 * In Transmodel terms, it identifies a LINE [](cite:en12896-1 "5.3.7.4").
 */
 LineId ::= [APPLICATION 8] CHOICE {
@@ -503,7 +503,7 @@ TransportIdCodeTables CODE-TABLE-IDENTIFIER ::= {
 * Statistics (per [](cite:reg2003-1059)), or a compatible system for those countries outside of the NUTS system.
 *
 * Divisions all the way down to the Local Administrative Unit are permitted.
-* LAUs must be appended to their NUTS3 code, e.g. `270942` for Emmendingen, Stadt is coded with the subdivision `133270942`.
+* LAUs **SHALL** be appended to their NUTS3 code, e.g. `270942` for Emmendingen, Stadt is coded with the subdivision `133270942`.
 * Functional Administrative Unit codes are not permitted.
 *
 * NUTS codes are only defined for members of the EU, the EFTA, and EU candidate countries.

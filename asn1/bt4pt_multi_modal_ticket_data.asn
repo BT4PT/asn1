@@ -70,7 +70,7 @@ MultiModalTicketConstraints ::= SEQUENCE {
     carriers                    CompanyConstraint                               OPTIONAL,
     /**
     * The service brands, per code list B.4.7009 of [](cite:tel-tsi-codes), on which tickets signed under the
-    * certificate may permit travel.
+    * certificate are permitted to grant travel.
     */
     serviceBrands               SEQUENCE OF INTEGER (1..32000)                  OPTIONAL,
     transportTypes              SEQUENCE (SIZE(1..31)) OF INTEGER (1..31)       OPTIONAL,
@@ -331,7 +331,7 @@ DocumentConstraints ::= SEQUENCE {
 }
 
 /**
-* Description of a transport product, which may be:
+* Description of a transport product, which is one of:
 * - A 'ticket' allowing the use of a transportation service.
 * - A 'reservation' assigning a place in a transport, but not allowing travel unless accompanied by a ticket.
 * - A 'commercial card' granting benefits when purchasing a ticket.
@@ -542,11 +542,12 @@ RouteItem ::= CHOICE {
 Area ::= SEQUENCE {
     /**
     * Description of the allowed areas/zones.
-    * The areas described in `restrictedEntry:area` and/or `restrictedExit:area` (if any) must not be repeated in the included or excluded areas.
+    * The areas described in `restrictedEntry:area` and/or `restrictedExit:area` (if any) **SHALL NOT** be repeated in
+    *  the included or excluded areas.
     * If `restrictedEntry` is absent, the journey can begin anywhere in the allowed areas/zones.
     * If `restrictedExit` is absent, the journey can end anywhere in the allowed areas/zones.
     * If `restrictedEntry` and `restrictedExit` and area are present, the allowed areas/zones are only transit areas/zones:
-    *  the traveler is allowed to cross them, but may neither begin nor end their journey in them.
+    *  the traveler is allowed to cross them, but is permitted neither to begin nor to end their journey in them.
     * If `restrictedEntry` and `restrictedExit` are present, and area is absent, there are no specific restrictions on how to travel
     *  from `restrictedEntry` to `restrictedExit` (the only restrictions that apply are those described by the applicable `Conditions`).
     */
@@ -683,7 +684,7 @@ SegmentData ::= SEQUENCE {
     *  is NOT valid outside the covering area.
     * Each GeoValiditySegment **SHALL** have a set `coveringArea`, either through the `generalData` or a referenced
     *  `segmentData`. Tickets without a coveringArea on every segment **SHALL** be rejected as malformed tickets.
-    * Validity to specific services, transport modes, etc., may be further constrained by other conditions.
+    * Validity to specific services, transport modes, etc., might be further constrained by other conditions.
     * Examples:
     *   - An international ticket from Munich to Vienna has the covering areas of `DE` and `AT`
     *   - A ticket valid on buses in the Saarland has a covering area of `DEC`
@@ -721,7 +722,7 @@ SegmentData ::= SEQUENCE {
     /**
     * `TRUE` if the direction of travel must be followed as described:
     *  - in `generalData`: the traveler must pass the sequence of segments in the provided order
-    *     (but some segments may be skipped, e.g. if 2 segments are 2 allowed alternatives for the same journey).
+    *     (but some segments might be skipped, e.g. if 2 segments are 2 allowed alternatives for the same journey).
     *  - in `segmentData`: the traveler must take the transport in the direction indicated by the segment (e.g. from O to D).
     *
     * `FALSE` if the direction of travel is not mandatory:
@@ -797,7 +798,8 @@ NetworkCodeTables CODE-TABLE-IDENTIFIER ::= {
 ControlData ::= SEQUENCE {
     /**
     * ID to uniquely identify this barcode within the context of the issuer and an appropriate time range.
-    * This can be used to query the ticket in the eTCD.
+    * This can, for example, be used to query the ticket through the e-Ticket Exchange for Control per
+    * [](cite:tel-tsi-b14), or against any other ticket control database.
     */
     ticketControlNumber         GenericId,
     /**
@@ -805,7 +807,7 @@ ControlData ::= SEQUENCE {
     */
     onlineValidationRequired    OnlineValidationStatus      DEFAULT notPossible,
     /**
-    * Indicator of how online validation may be performed.
+    * Indicator of the means by which online validation is performed.
     */
     onlineValidationType        OnlineValidationType        OPTIONAL,
 
@@ -865,7 +867,7 @@ OnlineValidationStatus ::= ENUMERATED {
     * Online operations **SHALL** be performed to validate or check this ticket, e.g.:
     * - For a Pay-as-you-go ticket, check during inspection that it has been validated.
     * - For a ticket valid for 3 hours from the first validation, check when this first validation took place.
-    * - For a fully ABT (Account Based Ticketing) document: check the details of the ticket in the ABT account (whose ID may be specified in 'token').
+    * - For a fully ABT (Account Based Ticketing) document: check the details of the ticket in the ABT account (whose ID might be specified in `token`).
     * - For a ticket authorizing a limited number of trips: check how many trips have already been made.
     * - For a ticket that can be refunded until the last moment: check if the ticket has been cancelled and refunded.
     */
@@ -874,24 +876,25 @@ OnlineValidationStatus ::= ENUMERATED {
 
 OnlineValidationType ::= CHOICE {
     /**
-    * The ticket may be checked against the UIC's eTCD.
+    * The ticket is validated online through an e-Ticket Exchange for Control database per [](cite:tel-tsi-b14).
     */
     eTCD                        NULL,
     /**
-    * The ticket may be checked against a proprietary platform of the security provider; e.g. the Deutschlandtarifverbund's security portal.
+    * The ticket is validated online against a proprietary platform of the Security Provider; e.g. the Deutschlandtarifverbund's security portal.
     */
     securityProviderProprietary NULL,
     /**
-    * The ticket may be checked against a proprietary platform of the issuer; e.g. bwegt check-in check-out (Baden-Württemberg).
+    * The ticket is validated online against a proprietary platform of the issuer; e.g. bwegt check-in check-out (Baden-Württemberg).
     */
     issuerProprietary           NULL,
     /**
-    * The ticket may be checked against the platform operated by the specified company; e.g. Entur.
+    * The ticket is validated online against the platform operated by the specified company; e.g. Entur.
     */
     external                    CompanyCode,
 
     /**
-    * The ticket may be checked against some other external platform, as identified by the string. It can be of the following forms:
+    * The ticket is validated online against some other external platform, as identified by the string, which takes one
+    * of the following forms:
     * - `+` + [2-letters uppercase ISO 3166 country code] + [addon, chosen by the national standards body of that country]
     * - `_` + [RICS or ERA Organisation Code] + [addon, chosen by this company]
     * - `!I` + [addon, chosen by the issuer] - equivalent to the _RICS format, without repetition of the issuer's code.
@@ -943,14 +946,14 @@ Activation ::= SEQUENCE {
 Conditions ::= SEQUENCE {
     /**
     * Having no `validFrom` is allowed (e.g. ticket not yet activated, which will be reissued with an explicit `validFrom` upon activation).
-    * Having no `validUntil` is allowed (e.g. ticket with unlimited validity - which should nevertheless have a security expiry date in the header requiring regular reissue).
+    * Having no `validUntil` is allowed (e.g. ticket with unlimited validity - which **SHOULD** nevertheless have a security expiry date in the header requiring regular reissue).
     */
     validFrom                       ValidFrom                                               OPTIONAL,
     validUntil                      ValidUntil                                              OPTIONAL,
     rareTimingConditions            RareTimingConditions                                    OPTIONAL,
 
     /**
-    * Whether the traveler may voluntarily interrupt the journey and continue it later.
+    * Whether the traveler is permitted to voluntarily interrupt the journey and continue it later.
     *
     * This does not restrict changes between transport services that are necessary to continue the journey.
     */
@@ -1015,7 +1018,7 @@ RareTimingConditions ::= SEQUENCE {
     /**
     * Extended validity for tickets valid up to just over 5 years.
     * If this element is used, the eponymous element in `Conditions` **SHALL NOT** be used.
-    * For security reasons, such a long lasting ticket should:
+    * For security reasons, such a long lasting ticket **SHOULD**:
     *  - either have a shorter security expiry date set in the header and be regularly reissued,
     *  - or integrate other countermeasures such as Security In Paper and/or the use of a dedicated key.
     */
@@ -1025,7 +1028,7 @@ RareTimingConditions ::= SEQUENCE {
     * Offset in units of 15 minutes from local time to UTC (UTC = local + offset * 15 Minutes).
     * The UTC offset can be used to calculate the duration of the travel.
     * If UTC offset is used in control devices the usage of UTC offset has to be agreed bilateral to be mandatory.
-    * Times to be shown on a ticket should always be the local times.
+    * Times shown on a ticket **SHOULD** always be the local times.
     */
     validFromUTCOffset                       INTEGER (-60..60)                              OPTIONAL,
 
@@ -1033,7 +1036,7 @@ RareTimingConditions ::= SEQUENCE {
     * Offset in units of 15 minutes from local time to UTC (UTC = local + offset * 15 Minutes).
     * The UTC offset can be used to calculate the duration of the travel.
     * If UTC offset is used in control devices the usage of UTC offset has to be agreed bilateral to be mandatory.
-    * Times to be shown on a ticket should always be the local times.
+    * Times shown on a ticket **SHOULD** always be the local times.
     * Omitted in case it is the same as `validFromUTCOffset`.
     */
     validUntilUTCOffset                      INTEGER (-60..60)                              OPTIONAL,
@@ -1064,13 +1067,13 @@ RareDetails ::= SEQUENCE {
     /**
     * To be used in case of special conditions that can only be provided as a readable text, e.g. that Interrail
     *   is valid on a night train continuing into the following day.
-    * For specific control instructions that should be brought to the attention of the ticket checker,
+    * For specific control instructions that are to be brought to the attention of the ticket checker,
     *   use `ControlData.infoText`.
     */
     conditionText               UnicodeText                                         OPTIONAL,
 
     /**
-    * In case the luggage restrictions are general and do not depend on the ticket type they should not be included.
+    * In case the luggage restrictions are general and do not depend on the ticket type they **SHOULD NOT** be included.
     */
     luggage                     LuggageRestriction                                  OPTIONAL,
 
@@ -1168,7 +1171,7 @@ DepartureDateTime ::= SEQUENCE {
     * Offset in units of 15 minutes from local time to UTC
     * (UTC = local + offset * 15 minutes).
     * The UTC offset can be used to calculate the duration of the travel.
-    * Times to be shown on a ticket should always be the local times.
+    * Times shown on a ticket **SHOULD** always be the local times.
     */
     departureUTCOffset INTEGER (-60..60)                OPTIONAL
 }
@@ -1201,7 +1204,7 @@ ArrivalDateTime ::= SEQUENCE {
     * (UTC = local + offset * 15 minutes).
     * Should be omitted in case it is the same as for departure.
     * The UTC offset can be used to calculate the duration of the travel.
-    * Times to be shown on a ticket should always be the local times.
+    * Times shown on a ticket **SHOULD** always be the local times.
     */
     arrivalUTCOffset   INTEGER (-60..60)                OPTIONAL
 }
@@ -1555,7 +1558,7 @@ TimeRange ::= SEQUENCE {
 /**
 * Product identification
 *
-* FIP products shall be coded under the product owner of ERA Org Code 3011 and product IDs of the
+* FIP products **SHALL** be coded under the product owner of ERA Org Code 3011 and product IDs of the
 *  `idStr` variant with said value starting with `FIP-`. The exact product IDs are left to be
 *  defined by the FIP working group.
 */
@@ -1669,7 +1672,7 @@ CardReference ::= SEQUENCE {
 /**
 * Description of an identity document
 * If number is not provided, this sequence merely defines the acceptable type of identification
-* document, but does not specify an exact document; i.e. the traveler may be identified via
+* document, but does not specify an exact document; i.e. the traveler is to be identified by
 * their passport, but no stipulation is made on which specific passport is presented.
 * If the country field is also blank, then this means any country (or no country at all) is valid.
 */
@@ -1706,7 +1709,7 @@ Traveler ::= SEQUENCE {
 
     /**
     * The definition of which passenger is which type in this field is per the issuer,
-    *  and may be overridden by product owner for a specific segment using `Tariff.passengerType`.
+    *  and is overridden by the product owner for a specific segment where `Tariff.passengerType` is set.
     */
     passengerType   PassengerType                               OPTIONAL,
 
@@ -2045,19 +2048,50 @@ StationPassageConstraints ::= SEQUENCE {
 }
 
 /**
-* Example use cases:
-*  - Identifier of the media linked with the barcode, e.g. the serial number of a Security In Paper ticket hosting the barcode
-*  - Identifier of an ABT (Account Based Ticketing) system
+* A token links a transport document to something held outside the envelope, e.g., the physical medium on which the
+* envelope is carried, or an account in a back-office system. The kind of token is identified by its `format`, per
+* {@link TokenTypes}.
 */
 Token ::= SEQUENCE {
     /**
-    * Provider of the token. Omitted if the provider is the `issuer` identified in IssuingData.
+    * The company that assigned the token, for example the supplier of the secure paper stock, or the operator of the
+    * Account Based Ticketing system. Omitted if this is the issuer of the ticket, that is the `issuer` of
+    * {@link IssuingData}, or the Security Provider of the envelope if that is absent.
     */
     provider    CompanyCode         OPTIONAL,
+    /**
+    * The token itself.
+    */
     token       Data{{TokenTypes}}
 }
 
+/**
+* The serial number of the Security In Paper stock on which the envelope is printed (`SER`).
+*
+* Secure paper is pre-printed with a unique serial number, and is used, as indicated by
+* `IssuingData.securePaperTicket`, to prevent a ticket from being duplicated by copying it onto other paper. This token
+* binds the envelope to one sheet of such paper. Its value **SHALL** be the serial number exactly as printed on the
+* paper by its supplier, the `provider` of the token, omitting any spaces.
+*
+* An issuer printing an envelope on secure paper **SHOULD** include this token. Where it is present, inspection staff
+* **SHALL** verify that the serial number printed on the paper presented is equal to this value, and **SHALL NOT**
+* accept the envelope as a ticket on secure paper otherwise.
+*/
 sipSerialNumberToken DATA-ELEMENT ::= { VisibleString IDENTIFIED BY "SER" ENCODED WITH cuperEncoding CONSTRAINED BY NULL }
+
+/**
+* An identifier of an account, or of an entitlement held within an account, in an Account Based Ticketing system
+* operated by the `provider` of the token (`ABT`).
+*
+* The entitlement itself is held in the Account Based Ticketing system, not in the envelope, and the value of this
+* token is opaque to every party other than its provider. A Ticket Inspection Device **SHALL** establish the
+* entitlement by an online check with that system, per the `onlineValidationType` of the {@link ControlData} of the
+* transport document, and the `onlineValidationRequired` of that {@link ControlData} **SHALL** be `mandatory`.
+*
+* As the token gives access to an entitlement held elsewhere, an envelope containing it **SHALL** be signed (see
+* [](#unsigned-envelopes)). The value **SHALL NOT** contain the primary account number of a payment card, nor any
+* other personal data of the traveller, in plaintext.
+*/
 abtToken DATA-ELEMENT ::= { OCTET STRING IDENTIFIED BY "ABT" ENCODED WITH rawEncoding CONSTRAINED BY NULL }
 
 TokenTypes DATA-ELEMENT ::= {
@@ -2067,7 +2101,14 @@ TokenTypes DATA-ELEMENT ::= {
 }
 
 TokenConstraints ::= SEQUENCE {
+    /**
+    * The companies permitted as the `provider` of a token. A token without a `provider` is provided by the issuer of
+    * the ticket.
+    */
     permittedProviders  CompanyConstraint,
+    /**
+    * The kinds of token permitted. If absent, every kind of token is permitted.
+    */
     permittedTokenTypes DataAuthorization{{TokenTypes}} OPTIONAL
 }
 
@@ -2307,7 +2348,7 @@ RegisteredLuggage ::= SEQUENCE {
 }
 
 /**
-* Product variety indicates the type of the transport product, as well as some specific characteristics it may have.
+* Product variety indicates the type of the transport product, as well as some specific characteristics it has.
 */
 ProductVariety ::= CHOICE {
     /**

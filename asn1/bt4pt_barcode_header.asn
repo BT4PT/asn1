@@ -1,8 +1,9 @@
 /**
 * BT4PT Envelope - DRAFT.
 *
-* The envelope **SHALL** be encoded with the Aligned Packed Encoding Rules, as this makes it easier to work with in constrained environments such as HSMs.
-* Data elements within the header **SHOULD** be encoded with the Unaligned Packed Encoding Rules, for space savings.
+* The envelope **SHALL** be encoded with the Canonical Aligned Packed Encoding Rules, as this makes it easier to work
+* with in constrained environments, such as HSMs. Data elements within the header **SHOULD** be encoded with the
+* Canonical Unaligned Packed Encoding Rules, for space savings.
 */
 BT4PT-EnvelopeV1-0 {
     iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) bt4pt(2) envelope(2) v1(1) 0

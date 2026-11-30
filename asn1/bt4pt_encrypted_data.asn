@@ -111,7 +111,7 @@ InnerData ::= SEQUENCE (SIZE(1..16)) OF Data{{EncryptedDataElements}} (WITH COMP
 })
 
 /**
-* These are the data elements that may appear in an encrypted data element.
+* These are the data elements that are permitted to appear in an encrypted data element.
 * Note: other data elements, not defined in this standard, are also permitted to appear.
 */
 EncryptedDataElements DATA-ELEMENT ::= {

@@ -82,11 +82,11 @@ EndEntityCertificate ::= SEQUENCE {
 * encoding rules used to encode those contents.
 *
 * In End-Entity Certificates extensions are identified by their `id`.
-* If `&id` is not set, then the extension may not appear in an End-Entity Certificates, only an X.509 certificate.
+* If `&id` is not set, then the extension **SHALL NOT** appear in an End-Entity Certificate, only in an X.509 certificate.
 *
 * In X.509 Certificates they are identified by their `oid`. The `extnValue` of such an extension **SHALL** contain the
 * encoding of the extension's `&Type` using the encoding rules identified by the object's `&encoding`.
-* Note: this may not be DER and is frequently UPER.
+* Note: this is not necessarily DER, and is frequently UPER.
 */
 CERTIFICATE-EXTENSION ::= CLASS {
     /**
@@ -178,9 +178,10 @@ specimenPoisonExt CERTIFICATE-EXTENSION ::= { NULL IDENTIFIED BY "SP" WITH OID i
 
 id-securityProviderDataAuthorization OBJECT IDENTIFIER ::= {bt4ptPkiExt securityProviderDataAuthorization(1)}
 /**
-* The Security Provider Data Authorisation extension specifies which Security Provider signed data elements may be included in an
-* envelope signed under the certificate, and which constraints apply to them. A certificate which contains no Security Provider Data
-* Authorisation record places no restriction on the data elements of envelopes signed under it.
+* The Security Provider Data Authorisation extension specifies which Security Provider signed data elements are
+* permitted in an envelope signed under the certificate, and which constraints apply to them. A certificate which
+* contains no Security Provider Data Authorisation record places no restriction on the data elements of envelopes signed
+* under it.
 *
 * A Security Provider Data Authorisation record **SHALL NOT** contain more than one entry with the same `format`.
 */
@@ -386,7 +387,7 @@ lastGoodSignatureCounterExt CERTIFICATE-EXTENSION ::= { LastGoodSignatureCounter
 id-onlineValidationRequiredMarker OBJECT IDENTIFIER ::= {bt4ptPkiExt onlineValidationRequiredMarker(7)}
 /**
 * The Online Validation Required Marker indicates that the private key corresponding to the revoked certificate is
-* likely compromised, but that envelopes signed under it may nonetheless be legitimate. This extension instructs
+* likely compromised, but that envelopes signed under it might nonetheless be legitimate. This extension instructs
 * Ticket Inspection Devices to perform an online check against a ticket control database before accepting an envelope,
 * instead of outright rejecting such envelopes.
 *

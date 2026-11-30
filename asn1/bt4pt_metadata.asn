@@ -72,7 +72,7 @@ CertificateEntry ::= SEQUENCE {
     */
     certificateHash OCTET STRING (SIZE(32)),
     /**
-    * A public HTTPS URL where the X.509 certificate, encoded using ASN.1 DER, may be downloaded.
+    * A public HTTPS URL where the X.509 certificate, encoded using ASN.1 DER, is available for download.
     * The data **SHALL** be presented with the `Content-Type` of `application/pkix-cert`.
     * The URL **SHALL** be of the same origin as the manifest, as specified in [](#manifest-retrieval).
     *

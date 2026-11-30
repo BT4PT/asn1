@@ -80,7 +80,7 @@ dynamicContentDataAligned DATA-ELEMENT ::= { DynamicContent IDENTIFIED BY "DCD1A
 * The responses to challenges that can appear in {@link DynamicContent}. No responses are defined in this version of
 * this document.
 *
-* Note: other documents and parties can define entries in this object set.
+* Note: other documents and parties are permitted to define entries in this object set.
 */
 ResponsesToChallenge DATA-ELEMENT ::= { ... }
 
