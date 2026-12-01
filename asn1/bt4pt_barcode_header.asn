@@ -69,7 +69,7 @@ BT4PTEnvelope ::= CHOICE {
         * This field is used as part of the device binding of envelopes. When an envelope is bound to a Presentment
         * Device, it **SHALL** contain a signature, calculated over the Canonical Aligned Packed Encoding Rules encoding
         * of {@link DeviceSignedData}, using the device held private key corresponding to the public key provided in the
-        * `deviceBinding.level2PublicKey` field of {@link SecurityProviderSignedData}.
+        * `deviceBinding.devicePublicKey` field of {@link SecurityProviderSignedData}.
         *
         * If the `deviceBinding` field of the {@link SecurityProviderSignedData} is unset, and this field is set, the envelope **SHALL** be
         * construed as invalid.
@@ -143,7 +143,7 @@ SecurityProviderSignedData ::= [APPLICATION 12] SEQUENCE {
         /**
         * If device binding is in use, this field **SHALL** contain the public-key of the Presentment Device.
         */
-        level2PublicKey     CHOICE {
+        devicePublicKey     CHOICE {
             /**
             * A point on the [NIST P-256](cite:nist-sp800-186) curve.
             */
