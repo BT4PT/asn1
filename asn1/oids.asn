@@ -133,6 +133,8 @@ bt4ptRevocationRequestV1-0 OBJECT IDENTIFIER ::= { bt4ptAsn1Modules revocationRe
 -- BT4PT Trust Store - version 1.0, currently a draft
 bt4ptTrustStoreV1-0 OBJECT IDENTIFIER ::= { bt4ptAsn1Modules trustStore(15) v1(1) 0 }
 
+-- BT4PT Time-Based One-Time Password - version 1.0, currently a draft
+bt4ptTimeBasedOneTimePasswordV1-0 OBJECT IDENTIFIER ::= { bt4ptAsn1Modules totp(16) v1(1) 0 }
 
 bt4ptApplets OBJECT IDENTIFIER ::= { uicFcb bt4ptApplets(3) }
 

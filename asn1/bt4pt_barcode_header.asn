@@ -28,6 +28,8 @@ IMPORTS CompanyCode, Timestamp, TimestampSeconds, Data, DSSSignature, ECPublicKe
  FROM BT4PT-RevocationRequestV1-0 { iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) bt4pt(2) revocationRequest(14) v1(1) 0 }
  hsmTraceData
  FROM BT4PT-HSMTraceV1-0 { iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) bt4pt(2) hsm(6) v1(1) 0 }
+ totpValue, totpValueBase41
+ FROM BT4PT-TimeBasedOneTimePasswordV1-0 { iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) bt4pt(2) totp(16) v1(1) 0 }
  uicRailTicketData
  FROM RailTicketDataV3 { iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) modules(0) rtd(2) v3(3) 7 }
  uicRailTicketData
@@ -108,8 +110,9 @@ DeviceSignedData ::= SEQUENCE {
     timestamp   TimestampSeconds   OPTIONAL,
     /**
     * This field contains data elements signed only by the Presentment Device, or not signed at all.
-    * Note: the inclusion of device data without the `SecurityProviderSignedData.deviceBinding` field being set is _not_ an error.
-    * It is permissible to include unauthenticated device data, for example as a debugging aid.
+    * Note: the inclusion of device data without the `SecurityProviderSignedData.deviceBinding` field being set is
+    * _not_ an error. It is permissible to include unauthenticated device data, for example as a debugging aid, or for
+    * the inclusion of a TOTP (see [](#totp)).
     */
     deviceData  SEQUENCE (SIZE(1..8)) OF Data{{DeviceDataElements}} (WITH COMPONENTS {
         ...,
@@ -203,6 +206,8 @@ SecurityProviderDataElements DATA-ELEMENT ::= {
 DeviceDataElements DATA-ELEMENT ::= {
     dynamicContentData |
     dynamicContentDataAligned |
+    totpValue |
+    totpValueBase41 |
     DynamicContentDataV1.uicDynamicContentData,
     ...
 }
@@ -238,11 +243,11 @@ MessageRecoverySignature ::= [APPLICATION 11] CHOICE {
     /**
     * An ECKNR signature over the [NIST P-384](cite:nist-sp800-186) curve with the [SHA-384 hash function](cite:fips180).
     */
-    es384   [3] ECKNRSignature{48},
+    es384   [2] ECKNRSignature{48},
     /**
     * An ECKNR signature over the [NIST P-521](cite:nist-sp800-186) curve with the [SHA-512 hash function](cite:fips180).
     */
-    es512   [4] ECKNRSignature{66}
+    es512   [3] ECKNRSignature{66}
 }
 
 /**

@@ -446,6 +446,21 @@ keyAgreementKeyIdExt CERTIFICATE-EXTENSION ::= { INTEGER (1..65536) WITH OID id-
 id-keyAgreementKeyPurpose OBJECT IDENTIFIER ::= {bt4ptPkiExt keyAgreementKeyPurpose(13)}
 
 /**
+* This Extended Key Usage is placed in a [Key Agreement Certificate](#ka-certs), in addition to
+* {@link id-keyAgreementKeyPurpose}, and indicates that the certified X25519 key is to be used for the encryption of
+* the keys of Time-Based One-Time Passwords to its holder, as specified in [](#totp).
+* A Security Provider **SHALL NOT** encrypt a Time-Based One-Time Password Key element to a key whose certificate
+* does not contain this Extended Key Usage.
+*
+* Any party holding the private key of such a certificate is able to generate the passwords of every envelope whose
+* key has been encrypted to it. A Security Provider **SHOULD** therefore request this Extended Key Usage only for a key
+* pair whose private key is held only in Hardware Security Modules and Secure Elements, as specified for key agreement
+* private keys in [](#private-keys), and **SHOULD NOT** request it for a key pair used for the decryption of any other
+* data.
+*/
+id-totpKeyPurpose OBJECT IDENTIFIER ::= {bt4ptPkiExt totpKeyPurpose(16)}
+
+/**
 * The location of the [Certificate Revocation List](cite:x509) covering the End-Entity Certificates issued by the
 * Certificate Authority, and the Key Agreement Certificates it has issued. That is, it is not the CRL covering the
 * certificate itself, but the complete CRL for all subordinate certificates directly issued by the given certificate.
