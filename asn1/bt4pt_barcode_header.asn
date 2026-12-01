@@ -151,25 +151,25 @@ SecurityProviderSignedData ::= [APPLICATION 12] SEQUENCE {
             /**
             * A point on the [NIST P-384](cite:nist-sp800-186) curve.
             */
-            nistP384    [3] ECPublicKey{48},
+            nistP384    [2] ECPublicKey{48},
             /**
             * A point on the [NIST P-521](cite:nist-sp800-186) curve.
             */
-            nistP521    [4] ECPublicKey{66},
+            nistP521    [3] ECPublicKey{66},
             /**
             * The compressed encoding of an Ed25519 point, per [](cite:rfc8032).
             */
-            ed25519     [5] OCTET STRING (SIZE (32)),
+            ed25519     [4] OCTET STRING (SIZE (32)),
             /**
             * The compressed encoding of an Ed448 point, per [](cite:rfc8032).
             */
-            ed448       [6] OCTET STRING (SIZE (57)),
+            ed448       [5] OCTET STRING (SIZE (57)),
             /**
             * If the public-key is not one of the above types, this variant **SHALL** be used, and **SHALL** contain
             * an [X.509](cite:x509) `SubjectPublicKeyInfo` structure, encoded according to the Distinguished Encoding
             * Rules per [](cite:x690).
             */
-            other       [7] OCTET STRING
+            other       [6] OCTET STRING
         },
         /**
         * This field sets how long, in seconds, an envelope signed by the Presentment Device stays valid after generation.
@@ -261,23 +261,23 @@ Signature ::= CHOICE {
     /**
     * An [ECDSA](cite:x9.62) signature over the [NIST P-384](cite:nist-sp800-186) curve with the [SHA-384 hash function](cite:fips180).
     */
-    es384       [3] DSSSignature{48},
+    es384       [2] DSSSignature{48},
     /**
     * An [ECDSA](cite:x9.62) signature over the [NIST P-521](cite:nist-sp800-186) curve with the [SHA-512 hash function](cite:fips180).
     */
-    es512       [4] DSSSignature{66},
+    es512       [3] DSSSignature{66},
     /**
     * An [EdDSA](cite:rfc8032) signature over Curve25519.
     */
-    ed25519     [5] OCTET STRING (SIZE (64)),
+    ed25519     [4] OCTET STRING (SIZE (64)),
     /**
     * An [EdDSA](cite:rfc8032) signature over Curve448.
     */
-    ed448       [6] OCTET STRING (SIZE (114)),
+    ed448       [5] OCTET STRING (SIZE (114)),
     /**
     * If the signature scheme is not one of the above types, this variant **SHALL** be used.
     */
-    other       [7] SEQUENCE {
+    other       [6] SEQUENCE {
         /**
         * An object identifier specifying which signature scheme is in use.
         */

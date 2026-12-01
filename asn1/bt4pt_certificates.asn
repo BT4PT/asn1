@@ -63,11 +63,11 @@ EndEntityCertificate ::= SEQUENCE {
         /**
         * A point on the [NIST P-384](cite:nist-sp800-186) curve.
         */
-        nistP384    [3] ECPublicKey{48},
+        nistP384    [2] ECPublicKey{48},
         /**
         * A point on the [NIST P-521](cite:nist-sp800-186) curve.
         */
-        nistP521    [4] ECPublicKey{66}
+        nistP521    [3] ECPublicKey{66}
     },
     /**
     * The extensions of the certificate.
