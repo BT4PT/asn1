@@ -979,6 +979,13 @@ Conditions ::= SEQUENCE {
     classCode                       TravelClass                                             DEFAULT second,
 
     /**
+    * The service level, within `classCode`, to which the ticket gives access. Whether it also gives access to lower
+    * service levels of the same class is per the conditions of the product.
+    * Omitted where the class is not subdivided into service levels.
+    */
+    serviceLevel                    ServiceLevel                                            OPTIONAL,
+
+    /**
     * Per code list B.5.308 of [](cite:tel-tsi-codes).
     */
     fareCode                        VisibleString (SIZE(1..2) ^ FROM ("A".."Z"|"0".."9"))   OPTIONAL,
@@ -1269,9 +1276,17 @@ TransportLink ::= SEQUENCE {
     /**
     * Travel class.
     * For transport modes where the concept of class does not exist, this field **SHALL** be set to notApplicable.
-    * Omitted if the class is the same as the class of the associated leg.
+    * Omitted where the class is the `classCode` of the `Conditions` applied to the `SegmentData` containing this
+    * structure (see `SegmentData.appliedConditionsIndex`).
     */
-    classCode               TravelClass                                             DEFAULT second,
+    classCode               TravelClass                                             OPTIONAL,
+
+    /**
+    * The service level, within `classCode`.
+    * Omitted where the service level is the `serviceLevel` of the `Conditions` applied to the `SegmentData` containing
+    * this structure, or the class is not subdivided into service levels.
+    */
+    serviceLevel            ServiceLevel                                            OPTIONAL,
 
     /**
     * Service brand.
@@ -1330,9 +1345,17 @@ ReservationSegment ::= SEQUENCE {
 
     /**
     * For transport modes where the concept of class does not exist, this field **SHALL** be set to notApplicable.
-    * Omitted if the class is the same as the class of the associated leg.
+    * Omitted where the class is the `classCode` of the `Conditions` applied to the `SegmentData` containing this
+    * structure (see `SegmentData.appliedConditionsIndex`).
     */
-    classCode               TravelClass                                             DEFAULT second,
+    classCode               TravelClass                                             OPTIONAL,
+
+    /**
+    * The service level, within `classCode`.
+    * Omitted where the service level is the `serviceLevel` of the `Conditions` applied to the `SegmentData` containing
+    * this structure, or the class is not subdivided into service levels.
+    */
+    serviceLevel            ServiceLevel                                            OPTIONAL,
 
     /**
     * Omitted if this specific service brand is already specified in the associated leg, and is the only one that is specified for this leg
@@ -2444,7 +2467,8 @@ PassengerType ::= ENUMERATED {
     /**
     * Can be used for e.g. unaccompanied luggage.
     */
-    luggage         (14)
+    luggage         (14),
+    ...
 }
 
 TicketLinkMode ::= ENUMERATED {
@@ -2504,19 +2528,77 @@ IdentificationDocumentCategory ::= ENUMERATED {
     specialTravelDocument (7)
 }
 
+/**
+* The travel class, being the values of the `FareClassEnumeration` of NeTEx (see [](cite:cents16614-3)), other than
+* `unknown`, with the addition of `notApplicable`.
+*
+* A carrier's subdivision of a class into levels of quality, such as a "Premium First", is expressed by the class 
+* together with a {@link ServiceLevel}, rather than by a value of this enumeration.
+*/
 TravelClass ::= ENUMERATED {
+    /**
+    * The concept of class does not exist for the transport mode, or the network, concerned.
+    */
     notApplicable  (0),
+    /**
+    * NeTEx `firstClass`.
+    */
     first          (1),
+    /**
+    * NeTEx `secondClass`.
+    */
     second         (2),
-    tourist        (3),
-    comfort        (4),
+    /**
+    * NeTEx `thirdClass`.
+    */
+    third          (3),
+    /**
+    * NeTEx `businessClass`.
+    */
+    business       (4),
+    /**
+    * NeTEx `premiumClass`.
+    */
     premium        (5),
-    business       (6),
-    all            (7),
-    premiumFirst   (8),
-    standardFirst  (9),
-    premiumSecond  (10),
-    standardSecond (11)
+    /**
+    * NeTEx `standardClass`.
+    */
+    standard       (6),
+    /**
+    * NeTEx `economyClass`.
+    */
+    economy        (7),
+    /**
+    * NeTEx `preferente`.
+    */
+    preferente     (8),
+    /**
+    * NeTEx `turista`.
+    */
+    tourist        (9),
+    /**
+    * NeTEx `any`: ticket is valid in any and all classes.
+    * Note: this is different from a transport not having a concept of travel class.
+    */
+    any            (10),
+    ...
+}
+
+/**
+* A level of service within a travel class, as defined by a carrier, such as a carrier's "Premium First" within the
+* class `first`. Its identifier is scoped to that carrier, and has no meaning defined by this document.
+*/
+ServiceLevel ::= SEQUENCE {
+    /**
+    * The carrier defining the service level.
+    * Omitted where it is the carrier of the transport service concerned, or, where no carrier is identified, the
+    * product owner.
+    */
+    carrier CompanyCode             OPTIONAL,
+    /**
+    * The identifier of the service level, as assigned by the carrier.
+    */
+    id      GenericId
 }
 
 CountryValidity ::= ENUMERATED {
@@ -2575,7 +2657,8 @@ RetailChannel ::= ENUMERATED {
     /**
     * Automatic sales machine.
     */
-    ticketVendingMachine (6)
+    ticketVendingMachine (6),
+    ...
 }
 
 END
