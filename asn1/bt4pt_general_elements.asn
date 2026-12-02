@@ -811,6 +811,51 @@ TimestampSeconds ::= [APPLICATION 16] SEQUENCE {
 }
 
 /**
+* This data structure is used to denote the interpretation of the dates and times in a data structure, as
+* specified in [](#time-interpretation).
+*/
+TimeReference ::= CHOICE {
+    /**
+    * Floating local time: the dates and times are those of the local civil time wherever they are evaluated. That is
+    * the local time at the location of the traveller, and of the Ticket Inspection Device. They are not tied to any one
+    * time zone.
+    *
+    * As an example, Interrail travel days run from 00:00 to 23:59 in the current local time of the traveller.
+    * For this case, this variant is suitable.
+    */
+    floating    [0] NULL,
+    /**
+    * Zoned local time: the dates and times are given as local times in a specific timezone. This is used for products
+    * whose times are defined by the local time of a network or a place, such as the off-peak hours of a network.
+    */
+    zone        [1] TimeZone,
+    /**
+    * The dates and times are in UTC. This is used for products whose validity is defined by an instant, such as a 
+    * single journey valid for a given period after its purchase.
+    */
+    utc         [2] NULL
+}
+
+/**
+* This data structure identifies a time zone of the [IANA Time Zone Database](cite:iana-tz), whose rules, including
+* any changes between standard time and daylight saving time, determine the local civil time of the zone.
+*/
+TimeZone ::= CHOICE {
+    /**
+    * The time zone containing the capital of the country, identified by its [](cite:iso3166-1) numeric code.
+    * For example, `276` identifies the time zone `Europe/Berlin`, and `724` the time zone `Europe/Madrid`.
+    *
+    * This variant **SHALL** be preferred over the named timezone variant, as it is more space efficient.
+    * This variant **SHALL NOT** be used for a place in another time zone of the same country, such as the Canary Islands.
+    */
+    country     [0] INTEGER (1..999),
+    /**
+    * The identifier of the time zone in the IANA Time Zone Database, such as `Australia/Brisbane`.
+    */
+    name        [1] VisibleString (SIZE(1..48))
+}
+
+/**
 * This enumeration is used to describe the variety of a shared vehicle. Its values are taken from NeTEx's
 * `PersonalVehicleCategory` per [](cite:cents16614-5 "10.1.4.3.4.2").
 */

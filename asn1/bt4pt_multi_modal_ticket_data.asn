@@ -7,7 +7,7 @@ BT4PT-MultiModalTicketDataV1-0 {
 
 EXPORTS MultiModalTicket, multiModalTicketData;
 IMPORTS GenericId, GenericCode, CODE-TABLE-IDENTIFIER, CompanyCode, Name, Station, StationSet, AreaSet, NUTSArea, LineId,
- TransportId, GeoPosition, CoachPlaces, Data, DATA-ELEMENT, cuperEncoding, rawEncoding, UnicodeText, Timestamp,
+ TransportId, GeoPosition, CoachPlaces, Data, DATA-ELEMENT, cuperEncoding, rawEncoding, UnicodeText, Timestamp, TimeReference, TimeZone,
  SharedVehicleVariety, SharedVehiclePropulsionType, SharedVehicleReturnConstraint, CompanyConstraint, DataAuthorization
  FROM BT4PT-GeneralElementsV1-0 { iso(1) identified-organization(3) dod(6) internet(1) private(4) enterprise(1) uic(17218) fcb(1) bt4pt(2) general(1) v1(1) 0 };
 
@@ -1025,21 +1025,11 @@ RareTimingConditions ::= SEQUENCE {
     validUntil                              ExtendedValidUntil                              OPTIONAL,
 
     /**
-    * Offset in units of 15 minutes from local time to UTC (UTC = local + offset * 15 Minutes).
-    * The UTC offset can be used to calculate the duration of the travel.
-    * If UTC offset is used in control devices the usage of UTC offset has to be agreed bilateral to be mandatory.
-    * Times shown on a ticket **SHOULD** always be the local times.
+    * The time scale of the `validFrom` and `validUntil` of the `Conditions` containing this structure, of the
+    * `validUntil` of this structure, and of its `includedTimeRanges` (see [](#time-interpretation)).
+    * Omitted where they are in floating local time.
     */
-    validFromUTCOffset                       INTEGER (-60..60)                              OPTIONAL,
-
-    /**
-    * Offset in units of 15 minutes from local time to UTC (UTC = local + offset * 15 Minutes).
-    * The UTC offset can be used to calculate the duration of the travel.
-    * If UTC offset is used in control devices the usage of UTC offset has to be agreed bilateral to be mandatory.
-    * Times shown on a ticket **SHOULD** always be the local times.
-    * Omitted in case it is the same as `validFromUTCOffset`.
-    */
-    validUntilUTCOffset                      INTEGER (-60..60)                              OPTIONAL,
+    timeReference                           TimeReference                                   OPTIONAL,
 
     /**
     * In case included time ranges are defined, the validity is restricted to these ranges.
@@ -1162,18 +1152,17 @@ Car ::= SEQUENCE {
 DepartureDateTime ::= SEQUENCE {
     /**
     * Departure date and time in local time at the departure station.
-    * Number of days counted from the issuing date.
+    * Number of days counted from the base date (see [](#time-interpretation)).
     */
     departureDate      INTEGER (-1..500)                DEFAULT 0,
     departureTime      INTEGER (0..1439),
 
     /**
-    * Offset in units of 15 minutes from local time to UTC
-    * (UTC = local + offset * 15 minutes).
-    * The UTC offset can be used to calculate the duration of the travel.
+    * The time zone of the departure station, in whose local time `departureDate` and `departureTime` are expressed
+    * (see [](#time-interpretation)).
     * Times shown on a ticket **SHOULD** always be the local times.
     */
-    departureUTCOffset INTEGER (-60..60)                OPTIONAL
+    departureTimeZone  TimeZone
 }
 
 DepartureWindow ::= SEQUENCE {
@@ -1200,13 +1189,11 @@ ArrivalDateTime ::= SEQUENCE {
     arrivalTime        INTEGER (0..1439)                OPTIONAL,
 
     /**
-    * Offset in units of 15 minutes from local time to UTC
-    * (UTC = local + offset * 15 minutes).
-    * Should be omitted in case it is the same as for departure.
-    * The UTC offset can be used to calculate the duration of the travel.
+    * The time zone of the arrival station, in whose local time `arrivalDate` and `arrivalTime` are expressed (see
+    * [](#time-interpretation)). Omitted where it is the same as the time zone of the departure.
     * Times shown on a ticket **SHOULD** always be the local times.
     */
-    arrivalUTCOffset   INTEGER (-60..60)                OPTIONAL
+    arrivalTimeZone    TimeZone                         OPTIONAL
 }
 
 ArrivalWindow ::= SEQUENCE {
@@ -1249,7 +1236,7 @@ TransportLink ::= SEQUENCE {
 
     /**
     * Departure date and time in local time at the departure station of the transport link.
-    * If omitted, it is assumed to be equal to validFrom and validFromUTCOffset of the container object.
+    * If omitted, it is assumed to be equal to the `validFrom` of the container object, in its time scale.
     */
     departure               CHOICE {
         /**
@@ -1265,7 +1252,7 @@ TransportLink ::= SEQUENCE {
 
     /**
     * Arrival date time in local time at the arrival station of the transport link.
-    * If omitted, arrivalDateTime is assumed to be equal to validUntil and validUntilUTCOffset of the container object.
+    * If omitted, arrivalDateTime is assumed to be equal to the `validUntil` of the container object, in its time scale.
     */
     arrival               CHOICE {
         /**
@@ -1331,13 +1318,13 @@ ReservationSegment ::= SEQUENCE {
 
     /**
     * Departure date and time in local time at the departure station.
-    * If omitted, departureDateTime is assumed to be equal to `validFrom` and `validFromUTCOffset` of the container object.
+    * If omitted, departureDateTime is assumed to be equal to the `validFrom` of the container object, in its time scale.
     */
     departureDateTime       DepartureDateTime                                       OPTIONAL,
 
     /**
     * Arrival date time in local time at the arrival station.
-    * If omitted, arrivalDateTime is assumed to be equal to `validUntil` and `validUntilUTCOffset` of the container object.
+    * If omitted, arrivalDateTime is assumed to be equal to the `validUntil` of the container object, in its time scale.
     */
     arrivalDateTime         ArrivalDateTime                                         OPTIONAL,
 
@@ -1443,21 +1430,23 @@ GroupPresence ::= CHOICE {
 */
 ValidFrom ::= SEQUENCE {
     /**
-    * Date/time validity in local time of the location where the journey starts.
-    * Number of days from issuing date (-398 allows reissuing the ticket up to 13 months after the start of its validity, 800 allows issuing the ticket up to 2 years in advance).
+    * The first day of validity, as the number of days from the base date (see [](#time-interpretation)).
+    * -398 allows reissuing the ticket up to 13 months after the start of its validity, and 800 allows issuing the
+    * ticket up to 2 years in advance.
     */
     validFromDay     INTEGER (-398..800)                DEFAULT 0,
     /**
-    * A UTC offset **SHOULD NOT** be provided. In case a UTC offset is provided, the local date time is the time zone of the validity region, and the region where the ticket is valid **SHALL NOT** cover more than one time zone.
-    * In case no UTC offset is provided, the local date time is the time zone of the current location of the traveler.
+    * The time of the first day at which validity begins, in minutes, in the time scale given by the `timeReference` of
+    * the `Conditions` containing this structure.
     */
     validFromTime    INTEGER (0..1439)                  DEFAULT 0
 }
 
 ValidUntil ::= SEQUENCE {
     /**
-    * Date/time validity in local time of the location where the journey ends.
-    * Number of days from validFrom date, 0 = validUntilDay is equal to the first day of validity.
+    * The last day of validity, as the number of days from the first day of validity, in the time scale given by the
+    * `timeReference` of the `Conditions` containing this structure. 0 means that the last day is the first day, i.e.
+    * it is valid for one day or less.
     */
     validUntilDay     INTEGER (-1..500)            DEFAULT 0,
     validUntilTime    INTEGER (0..1439)            DEFAULT 1439
@@ -1465,8 +1454,8 @@ ValidUntil ::= SEQUENCE {
 
 ExtendedValidUntil ::= SEQUENCE {
     /**
-    * Extended date/time validity (up to just over 5 years) in local time of the location where the journey ends.
-    * Number of days from validFrom date.
+    * Extended validity (up to just over 5 years), as the number of days from the first day of validity, in the time
+    * scale given by the `timeReference` of the `Conditions` containing this structure.
     */
     validUntilDay    INTEGER (501..2000),
     validUntilTime    INTEGER (0..1439)                 DEFAULT 1439
@@ -1548,7 +1537,7 @@ SpecialDays ::= SEQUENCE {
 }
 
 /**
-* Values referenced to local time
+* A range of times of day, in minutes, in the time scale given by the `timeReference` of the `Conditions` containing it.
 */
 TimeRange ::= SEQUENCE {
     fromTime                INTEGER (0..1439),
