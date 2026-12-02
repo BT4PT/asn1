@@ -1643,6 +1643,18 @@ Tariff ::= SEQUENCE {
     tariffId                GenericId               OPTIONAL,
 
     /**
+    * The edition of the fare rules of the product owner under which this tariff was priced, as numbered by the
+    * product owner. A product owner **SHALL** give each edition of its fare rules a number greater than that of the
+    * previous edition. The meaning of `tariffId`, and of any other code defined by the fare rules of the product
+    * owner, is that of this edition.
+    *
+    * Omitted where the edition is that in force at the `issuedAt` of the ticket, or where the product owner does not
+    * number the editions of its fare rules. As a ticket can be reissued, or sold in advance of a change of fare rules,
+    * the edition in force at its `issuedAt` is not necessarily that under which it was priced.
+    */
+    tariffVersion           INTEGER (0..MAX)        OPTIONAL,
+
+    /**
     * Readable tariff description.
     */
     tariffDesc              UnicodeText             OPTIONAL,
